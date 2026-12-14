@@ -4,7 +4,7 @@ freq = 10000
 compteur = 0
 for i in range(freq):
 
-    value = random.random() < p
+    value = random.random() < 0.3
     if value == True:
         compteur += 1
     else:
