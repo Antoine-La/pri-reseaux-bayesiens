@@ -7,21 +7,11 @@ import sys
 
 import matplotlib.pyplot as plt
 
-# pour pouvoir importer la classe qui est dans le dossier exemples/
+# pour pouvoir importer les réseaux qui sont dans le dossier exemples/
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "exemples"))
-from classe_reseau import Reseau
+from reseaux import reseau_maternite
 
-maternite = Reseau()
-maternite.ajouter_variable("A", [], {(): 0.25})
-maternite.ajouter_variable("U", [], {(): 0.12})
-maternite.ajouter_variable("H", ["A"], {(True,): 0.10, (False,): 0.05})
-maternite.ajouter_variable("D", ["A"], {(True,): 0.20, (False,): 0.10})
-maternite.ajouter_variable("M", ["D"], {(True,): 0.20, (False,): 0.07})
-maternite.ajouter_variable("C", ["H", "M", "U"], {
-    (True, True, True): 0.90,   (True, True, False): 0.70,
-    (True, False, True): 0.80,  (True, False, False): 0.55,
-    (False, True, True): 0.70,  (False, True, False): 0.35,
-    (False, False, True): 0.50, (False, False, False): 0.12})
+maternite = reseau_maternite()
 
 requete = "C"
 observations = {"A": True, "H": True}

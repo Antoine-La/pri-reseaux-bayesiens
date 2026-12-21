@@ -1,5 +1,7 @@
 from itertools import product
 import random
+import csv
+import os
 
 class Reseau:
     def __init__(self):
@@ -133,99 +135,54 @@ class Reseau:
             raise ValueError("la chauffe doit être plus petite que n_tours")
         return {True: nb_true / nb_comptes, False: 1 - nb_true / nb_comptes}
 
+    def generer_donnees(self, N):
+        # N patients synthétiques : chacun est un tirage du réseau
+        donnees = []
+        for i in range(N):
+            donnees.append(self.tirage())
+        return donnees
+
+    def apprendre(self, donnees, alpha=0):
+        # retrouve les tables du réseau en comptant dans les données
+        # alpha = lissage de Laplace (0 : pas de lissage)
+        tables = {}
+        for nom in self.noms:
+            parents = self.parents[nom]
+            table = {}
+            for valeurs_parents in product([True, False], repeat=len(parents)):
+                nb_cas = 0    # patients qui ont cette combinaison de parents
+                nb_vrai = 0   # parmi eux, ceux pour qui la variable est vraie
+                for patient in donnees:
+                    if tuple(patient[p] for p in parents) == valeurs_parents:
+                        nb_cas += 1
+                        if patient[nom]:
+                            nb_vrai += 1
+
+                if nb_cas + 2 * alpha == 0:
+                    raise ValueError(f"aucun patient avec {parents} = {valeurs_parents}, utiliser alpha > 0")
+                table[valeurs_parents] = (nb_vrai + alpha) / (nb_cas + 2 * alpha)
+            tables[nom] = table
+        return tables
 
 
-if __name__ == "__main__":
+def enregistrer_csv(donnees, chemin):
+    # une colonne par variable, une ligne par patient (1 = vrai, 0 = faux)
+    noms = list(donnees[0].keys())
+    with open(chemin, "w", newline="") as fichier:
+        ecrivain = csv.writer(fichier)
+        ecrivain.writerow(noms)
+        for patient in donnees:
+            ecrivain.writerow([int(patient[nom]) for nom in noms])
 
 
-    alarme = Reseau()
-    alarme.ajouter_variable("C", [], {(): 0.001})
-    alarme.ajouter_variable("S", [], {(): 0.002})
-    alarme.ajouter_variable("A", ["C", "S"], {(True, True): 0.95, (True, False): 0.94,
-                                              (False, True): 0.29, (False, False): 0.001})
-
-    # print("\n--- Alarme ---")
-    # print("P(A)          =", alarme.inference("A", {}))     
-    # print("P(C | A)      =", alarme.inference("C", {"A": True}))                # attendu : 0.3736
-    # print("P(C | A, S)   =", alarme.inference("C", {"A": True, "S": True}))     # attendu : 0.0033
-    # print("P(S | A)      =", alarme.inference("S", {"A": True}))        
-
-    print("\n--- Pluie, bouchons, retard ---")
-
-    trajet = Reseau()
-    trajet.ajouter_variable("P", [], {(): 0.3})
-    trajet.ajouter_variable("B", ["P"], {(True,): 0.8, (False,): 0.4})
-    trajet.ajouter_variable("R", ["B"], {(True,): 0.5, (False,): 0.1})
-    # print("P(B)          =", trajet.inference("B", {}))                        
-    # print("P(R)          =", trajet.inference("R", {}))                         
-    # print("P(P | B)      =", trajet.inference("P", {"B": True}))                
-    # print("P(P | R)      =", trajet.inference("P", {"R": True}))        
-
-     # Vérification de tirage() : 100 000 tirages
-    N = 100000
-    nb_bouchons = 0
-    nb_retards = 0
-    for i in range(N):
-        s = trajet.tirage()
-        if s["B"]:
-            nb_bouchons = nb_bouchons + 1
-        if s["R"]:
-            nb_retards = nb_retards + 1
-
-    print("Fréquence des bouchons :", nb_bouchons / N, "(attendu 0.52)")
-    print("Fréquence des retards  :", nb_retards / N, "(attendu 0.308)")
-
-    print("Rejet P(P | B) :", trajet.rejet("P", {"B": True}, 100000))
-    print("Exact P(P | B) :", trajet.inference("P", {"B": True}))
-
-    # print("\n--- Maternité ---")
-    # maternite = Reseau()
-    # maternite.ajouter_variable("A", [], {(): 0.25})
-    # maternite.ajouter_variable("U", [], {(): 0.12})
-    # maternite.ajouter_variable("H", ["A"], {(True,): 0.10, (False,): 0.05})
-    # maternite.ajouter_variable("D", ["A"], {(True,): 0.20, (False,): 0.10})
-    # maternite.ajouter_variable("M", ["D"], {(True,): 0.20, (False,): 0.07})
-    # maternite.ajouter_variable("C", ["H", "M", "U"], {
-    #     (True, True, True): 0.90,   (True, True, False): 0.70,
-    #     (True, False, True): 0.80,  (True, False, False): 0.55,
-    #     (False, True, True): 0.70,  (False, True, False): 0.35,
-    #     (False, False, True): 0.50, (False, False, False): 0.12})    
-
-    # print("P(C)            =", maternite.inference("C", {}))                          # 0.211 calculé à la main 
-    # print("P(C | A)        =", maternite.inference("C", {"A": True}))                 # 0.228 calculé à la main
-    # print("P(C | A, H)     =", maternite.inference("C", {"A": True, "H": True}))      # 0.594 calculé à la main
-    # print("P(C | U)        =", maternite.inference("C", {"U": True}))                 # 0.535 calculé à la main
-    # print("P(D | M)        =", maternite.inference("D", {"M": True}))                 # 0.290 calculé à la main
-    # print("P(M | C)        =", maternite.inference("M", {"C": True}))                 # 0.169 calculé à la main
-    # print("P(M | C, U)     =", maternite.inference("M", {"C": True, "U": True}))      # 0.115 calculé à la main
-
-    print("\n--- Gibbs (10 000 tours, 1 000 de chauffe) ---")
-
-    grippe = Reseau()
-    grippe.ajouter_variable("G", [], {(): 0.1})
-    grippe.ajouter_variable("L", [], {(): 0.2})
-    grippe.ajouter_variable("F", ["G"], {(True,): 0.8, (False,): 0.05})
-    grippe.ajouter_variable("T", ["G", "L"], {(True, True): 0.9, (True, False): 0.8,
-                                              (False, True): 0.6, (False, False): 0.05})
-
-    maternite_g = Reseau()
-    maternite_g.ajouter_variable("A", [], {(): 0.25})
-    maternite_g.ajouter_variable("U", [], {(): 0.12})
-    maternite_g.ajouter_variable("H", ["A"], {(True,): 0.10, (False,): 0.05})
-    maternite_g.ajouter_variable("D", ["A"], {(True,): 0.20, (False,): 0.10})
-    maternite_g.ajouter_variable("M", ["D"], {(True,): 0.20, (False,): 0.07})
-    maternite_g.ajouter_variable("C", ["H", "M", "U"], {
-        (True, True, True): 0.90,   (True, True, False): 0.70,
-        (True, False, True): 0.80,  (True, False, False): 0.55,
-        (False, True, True): 0.70,  (False, True, False): 0.35,
-        (False, False, True): 0.50, (False, False, False): 0.12})
-
-    tests = [("grippe    P(G | T)   ", grippe, "G", {"T": True}),
-             ("alarme    P(C | A)   ", alarme, "C", {"A": True}),
-             ("maternité P(C | A, H)", maternite_g, "C", {"A": True, "H": True})]
-
-    for titre, reseau, requete, obs in tests:
-        exact = reseau.inference(requete, obs)[True]
-        estime = reseau.gibbs(requete, obs, 10000, 1000)[True]
-        print(titre, ": Gibbs =", round(estime, 3), " exact =", round(exact, 3),
-              " écart =", round(abs(estime - exact), 3))
+def lire_csv(chemin):
+    donnees = []
+    with open(chemin, newline="") as fichier:
+        lecteur = csv.reader(fichier)
+        noms = next(lecteur)
+        for ligne in lecteur:
+            patient = {}
+            for nom, valeur in zip(noms, ligne):
+                patient[nom] = (valeur == "1")
+            donnees.append(patient)
+    return donnees
