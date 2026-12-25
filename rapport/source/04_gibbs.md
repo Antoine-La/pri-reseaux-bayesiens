@@ -1,5 +1,8 @@
 # L'échantillonnage de Gibbs
 
+**La question du chapitre :** comment estimer une probabilité quand le réseau
+est trop grand pour le calcul exact ?
+
 Le chapitre précédent se termine sur une limite : l'inférence exacte parcourt
 les $2^n$ situations possibles, ce qui devient impossible dès quelques dizaines
 de variables. Ce chapitre présente une autre façon de répondre à la même
@@ -126,7 +129,7 @@ ignore les 10 % premiers tours.
 
 ## La traduction en Python
 
-Deux méthodes s'ajoutent à la classe `Reseau` :
+Quatre méthodes s'ajoutent à la classe `Reseau` :
 
 | Méthode | Rôle |
 | --- | --- |
@@ -139,6 +142,39 @@ Deux méthodes s'ajoutent à la classe `Reseau` :
 maternite.gibbs("C", {"A": True, "H": True}, 10000, 1000)
 # {True: 0.592, False: 0.408}   (valeur exacte : 0.594)
 ```
+
+## Le réseau maternité
+
+Pour tester Gibbs sur un exemple plus proche du sujet, le projet utilise un
+petit réseau de six variables autour de la césarienne. Ses flèches et ses
+chiffres ont été **choisis pour être plausibles**, pas tirés d'une étude
+médicale : il sert d'exemple, et ses limites sont discutées au chapitre 5.
+
+| Variable | Signification | Parents | $P(\text{vrai} \mid \text{parents})$ |
+| --- | --- | --- | --- |
+| $A$ | âge de la mère ≥ 35 ans | aucun | 0,25 |
+| $U$ | utérus cicatriciel (césarienne antérieure) | aucun | 0,12 |
+| $H$ | hypertension | $A$ | 0,10 si $A$, 0,05 sinon |
+| $D$ | diabète | $A$ | 0,20 si $A$, 0,10 sinon |
+| $M$ | macrosomie (bébé de plus de 4 kg) | $D$ | 0,20 si $D$, 0,07 sinon |
+| $C$ | césarienne | $H$, $M$, $U$ | de 0,12 (aucun facteur) à 0,90 (les trois) |
+
+```
+     Âge (A)
+     /     \
+    ▼       ▼
+ H (hyper.)  D (diabète)          U (utérus cicatriciel)
+    \         \                    /
+     \         ▼                  /
+      \     M (macrosomie)       /
+       \        |               /
+        ▼       ▼              ▼
+             C (césarienne)
+```
+
+La question utilisée dans la suite : **une patiente de 35 ans ou plus est
+hypertendue ; quelle est la probabilité d'une césarienne ?** La valeur exacte,
+calculée par `inference()`, vaut $P(C \mid A, H) \approx 0{,}594$.
 
 ## Vérification
 
@@ -197,3 +233,21 @@ Les deux axes sont en échelle logarithmique.
 - **Le résultat est approché** : sur les petits réseaux, l'inférence exacte
   reste préférable. Gibbs devient indispensable quand le réseau est trop grand
   pour énumérer les $2^n$ situations.
+
+> **À retenir**
+>
+> - On peut estimer une probabilité en tirant beaucoup de situations au hasard
+>   et en comptant.
+> - Le rejet jette les tirages qui contredisent les observations : il devient
+>   inutilisable quand les observations sont rares.
+> - Gibbs fixe les observations et retire les autres variables une par une,
+>   chacune sachant toutes les autres. Aucun tirage n'est perdu.
+> - L'erreur diminue en $1/\sqrt{N}$ : 10 fois plus de tours divisent l'erreur
+>   par 3 environ.
+
+## Sources
+
+- Stanford CS221, automne 2019, vidéo « Bayesian Networks 2 – Forward-Backward »,
+  partie sur l'échantillonnage de Gibbs :
+  [playlist YouTube](https://www.youtube.com/playlist?list=PLoROMvodv4rO1NB9TD4iUZ3qghGEGtqNX).
+- [Slides CS221, Markov networks et Gibbs](https://stanford-cs221.github.io/spring2024-extra/modules/bayesian-networks/markov-bayesnets1.pdf).

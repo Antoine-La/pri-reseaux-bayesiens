@@ -1,7 +1,10 @@
 # L'exemple de l'alarme, calculé pas à pas
 
-Cette page résout à la main le problème posé dans le sujet du projet. Le même
-calcul est refait par le programme
+**La question du chapitre :** comment un réseau bayésien raisonne-t-il quand on
+observe quelque chose ?
+
+Cette page résout à la main le problème posé dans le sujet du projet, avec les
+outils du chapitre 1. Le même calcul est refait par le programme
 [`exemples/alarme_verification.py`](https://github.com/Antoine-La/pri-reseaux-bayesiens/blob/main/exemples/alarme_verification.py),
 qui retrouve exactement les mêmes résultats.
 
@@ -144,7 +147,7 @@ Deux idées se dégagent :
 
 - **La rareté compte autant que la fiabilité.** Un détecteur fiable d'un
   événement rare produit beaucoup de fausses alertes. C'est le même phénomène
-  que pour un test de dépistage médical.
+  que pour le test de dépistage du chapitre 1.
 - **Une cause peut en « expliquer » une autre.** Le cambriolage et le séisme
   sont indépendants au départ. Mais dès que l'on observe l'alarme, ils
   deviennent liés : confirmer l'une des deux causes rend l'autre moins
@@ -156,9 +159,24 @@ observation, il recalcule les probabilités de tout ce que l'on ne voit pas.
 C'est ce que l'outil d'aide à la décision en maternité devra faire pour chaque
 patiente.
 
+> **À retenir**
+>
+> - On écrit la probabilité de chaque situation possible (la loi jointe), on
+>   garde celles qui correspondent à ce que l'on observe, puis on divise.
+> - Une alarme fiable pour un événement rare se trompe souvent : 37 % seulement.
+> - Une seconde cause observée (le séisme) peut faire chuter la probabilité de
+>   la première.
+
 ## Limite du calcul à la main
 
 Ici, 3 variables donnent 8 lignes. Avec 30 variables, la loi jointe en
 compterait plus d'un milliard. C'est pourquoi la suite du projet utilise des
-méthodes qui évitent d'écrire toute la loi jointe : l'élimination de variables
-pour le calcul exact, et l'échantillonnage de Gibbs pour le calcul approché.
+méthodes qui évitent d'écrire toute la loi jointe, comme l'échantillonnage de
+Gibbs du chapitre 4.
+
+## Sources
+
+- S. Russell et P. Norvig, *Artificial Intelligence: A Modern Approach*,
+  chapitre sur les réseaux bayésiens : l'exemple de l'alarme et ses chiffres.
+- Stanford CS221, automne 2019, vidéo « Bayesian Networks 1 – Inference » :
+  [playlist YouTube](https://www.youtube.com/playlist?list=PLoROMvodv4rO1NB9TD4iUZ3qghGEGtqNX).

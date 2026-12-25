@@ -1,12 +1,17 @@
 # L'inférence exacte
 
+**La question du chapitre :** comment faire faire à un programme le calcul de
+l'alarme, pour n'importe quel petit réseau ?
+
 Ce chapitre explique comment un programme répond à une question du type
 « quelle est la probabilité d'une grippe, sachant que la personne tousse ? »,
 pour n'importe quel petit réseau bayésien. La méthode est celle utilisée à la
 main pour l'alarme au chapitre précédent ; elle est ici rendue automatique.
 
 Le code complet est dans
-[`exemples/classe_reseau.py`](https://github.com/Antoine-La/pri-reseaux-bayesiens/blob/main/exemples/classe_reseau.py).
+[`exemples/classe_reseau.py`](https://github.com/Antoine-La/pri-reseaux-bayesiens/blob/main/exemples/classe_reseau.py),
+et les réseaux utilisés dans le rapport sont définis dans
+[`exemples/reseaux.py`](https://github.com/Antoine-La/pri-reseaux-bayesiens/blob/main/exemples/reseaux.py).
 
 ## Le principe
 
@@ -129,7 +134,9 @@ grippe.inference("G", {"T": True})     # {True: 0.363, False: 0.637}
 ## Vérification
 
 Le même code, sans aucune modification, a été testé sur trois réseaux dont les
-résultats avaient été calculés à la main :
+résultats avaient été calculés à la main. Ces vérifications sont relancées à
+chaque modification du code par le script
+[`tests/test_reseau.py`](https://github.com/Antoine-La/pri-reseaux-bayesiens/blob/main/tests/test_reseau.py) :
 
 | Réseau | Question | Calcul à la main | Programme |
 | --- | --- | --- | --- |
@@ -146,3 +153,17 @@ instantané pour 6 variables (64 situations), lent vers 25 variables (plus de
 30 millions) et impossible au-delà. Pour les réseaux plus grands, on utilise des
 méthodes approchées, comme l'échantillonnage de Gibbs présenté au chapitre
 suivant.
+
+> **À retenir**
+>
+> - Inférence : calculer $P(\text{requête} \mid \text{observations})$.
+> - Méthode exacte : écrire la loi jointe, garder les situations compatibles
+>   avec les observations, additionner selon la valeur de la requête, normaliser.
+> - Elle donne la valeur exacte, mais son coût double à chaque variable
+>   ajoutée ($2^n$ situations).
+
+## Sources
+
+- Stanford CS221, automne 2019, vidéo « Bayesian Networks 1 – Inference » :
+  [playlist YouTube](https://www.youtube.com/playlist?list=PLoROMvodv4rO1NB9TD4iUZ3qghGEGtqNX).
+- [Slides CS221, Bayesian networks I](https://web.stanford.edu/class/archive/cs/cs221/cs221.1196/lectures/bayes1.pdf).
